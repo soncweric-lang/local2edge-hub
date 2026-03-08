@@ -1,0 +1,40 @@
+services:
+  ai-engine:
+    build:
+      context: ./engine
+      dockerfile: Dockerfile
+    image: cweric/my-bench:v2.1
+    container_name: my-ai-worker
+    # 명시적으로 어떤 파일을 실행할지 지정
+    command: python app.py 
+    environment:
+      - REDIS_HOST=redis-store
+      - PYTHONUNBUFFERED=1
+    develop:
+      watch:
+        - action: rebuild  # [수정] 엔진은 코드가 바뀌면 컨테이너를 다시 만드는게 확실합니다
+          path: ./app.py
+
+  web-ui:
+    build:
+      context: ./gui
+      dockerfile: Dockerfile
+    image: cweric/my-bench:v2.1
+    container_name: my-web-ui
+    # 반드시 dashboard.py를 실행하도록 강제
+    command: python dashboard.py 
+    ports:
+      - "5000:5000"
+    environment:
+      - REDIS_HOST=redis-store
+      - PYTHONUNBUFFERED=1
+    develop:
+      watch:
+        - action: rebuild    # UI는 파일만 바꿔도 Flask가 감지하도록 설정 가능
+          path: ./dashboard.py
+          target: /app/dashboard.py
+
+  redis-store:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
