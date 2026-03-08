@@ -1,0 +1,34 @@
+name: Build and Push Docker Images
+
+on:
+  push:
+    branches: [ "main" ]  # main 브랜치에 코드가 올라올 때마다 작동!
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # 1. AI 엔진 빌드 및 푸시
+      - name: Build and push Engine
+        uses: docker/build-push-action@v5
+        with:
+          context: ./engine
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/edge-engine:latest
+
+      # 2. GUI 대시보드 빌드 및 푸시
+      - name: Build and push GUI
+        uses: docker/build-push-action@v5
+        with:
+          context: ./gui
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/edge-gui:latest
