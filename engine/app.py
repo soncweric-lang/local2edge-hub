@@ -6,7 +6,7 @@ import json
 redis_host = os.getenv('REDIS_HOST', 'redis-store')
 client = redis.Redis(host=redis_host, port=6379, decode_responses=True)
 
-print(f"[*] AI Engine v3.1 - Time History Tracker Start.")
+print(f"[*] AI Engine v3.2 - Time History Tracker Start.")
 
 while True:
     try:
