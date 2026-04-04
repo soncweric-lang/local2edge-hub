@@ -5,30 +5,26 @@ on:
     branches: [ "main" ]
 
 jobs:
-  # 1단계: 테스트 벤치 실행 (검증 단계)
+  # 1단계: 엔진 테스트 벤치 실행 (기존과 동일)
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-
       - name: Install dependencies
         run: |
           pip install pytest redis
           pip install -r engine/requirements.txt
-
       - name: Run Test Bench
         run: |
-          # pytest를 이용해 engine 폴더 내의 테스트 코드를 실행
           pytest engine/test_bench.py
 
-  # 2단계: 빌드 및 푸시 (테스트 통과 시에만 실행)
+  # 2단계: 빌드 및 푸시 (엔진과 GUI를 각각 수행)
   build-and-push:
-    needs: test  # <--- 이 부분이 핵심! 테스트가 성공해야만 실행됨
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -40,9 +36,18 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      # --- [수정] 엔진 빌드 및 푸시 ---
       - name: Build and push Engine
         uses: docker/build-push-action@v5
         with:
           context: ./engine
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/edge-engine:latest
+
+      # --- [추가] GUI 빌드 및 푸시 ---
+      - name: Build and push GUI
+        uses: docker/build-push-action@v5
+        with:
+          context: ./gui
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/edge-gui:latest
