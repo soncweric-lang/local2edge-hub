@@ -33,7 +33,7 @@ def index():
         </head>
         <body style="text-align: center; font-family: sans-serif; background-color: #fafafa;">
             <h1>test check again </h1>
-            <p>최근 10개의 하트비트 신호를 실시간으로 추적합니다.</p>
+            <p>가장 최근 10개의 하트비트 신호를 실시간으로 추적합니다.</p>
             <table border="1" style="margin: 0 auto; width: 50%; border-collapse: collapse; background-color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
                 <thead style="background-color: #444; color: white;">
                     <tr>
